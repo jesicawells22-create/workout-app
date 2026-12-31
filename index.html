@@ -180,6 +180,7 @@ $('bSet').onclick=()=>{
 /* ---------- Spotify (Authorization Code with PKCE, no server) ---------- */
 const TK='workout.spotify',CI='workout.clientid',hosted=self===top&&location.protocol==='https:'||location.hostname==='127.0.0.1',redir=location.origin+location.pathname.replace(/index\.html$/,'');
 const SC='user-read-playback-state user-modify-playback-state user-read-currently-playing playlist-read-private playlist-read-collaborative user-library-read';
+const APP='fcc3fa172e76473e84141b64240bcf76'; // public Client ID, not a secret
 let tok=load(TK,null),P=null,at=0,busy,wait=0,fails=0;
 const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 function forget(){tok=null;P=null;try{localStorage.removeItem(TK)}catch{}player()}
@@ -218,7 +219,7 @@ let lastPoll=0,gen=0;
 async function poll(){
  if(!tok||document.hidden||Date.now()<wait)return;lastPoll=Date.now();const g=gen;
  try{const p=await api('/me/player?additional_types=track,episode');if(g!==gen||!tok)return;P=p;at=Date.now();fails=0;player()}
- catch(e){if(e.auth)toast(e.message,'Sign in',()=>connect(load(CI,'')));else if(++fails===3)toast(e.s===403?'Spotify refused access. Check that your account has Premium and is allowed in your Spotify app.':navigator.onLine?e.message:'You are offline. Your workout still saves.')}
+ catch(e){if(e.auth)toast(e.message,'Sign in',()=>connect(load(CI,'')));else if(++fails===(e.s===403?1:3))toast(e.s===403?'Spotify refused access. Ask the owner of this app to add your Spotify email, or disconnect in Settings and use your own ID.':navigator.onLine?e.message:'You are offline. Your workout still saves.')}
 }
 async function cmd(path,method,body,optimistic){
  gen++;optimistic?.();player();
@@ -239,14 +240,18 @@ setInterval(poll,5000);setInterval(prog,1000);document.addEventListener('visibil
 
 function setup(){
  if(!hosted)return sheet('Connect Spotify','<p>The workout tracker works here, but this preview is not allowed to sign in to Spotify.</p><p>Spotify needs the app to have its own web address. Once it does, this bar shows your song, plays, pauses, skips and lets you pick from your playlists and liked songs.</p>');
- sheet('Connect Spotify',`<p>One-time setup, about five minutes. You need Spotify Premium.</p><ol>
- <li>Add this page to your Home Screen first (Share, then Add to Home Screen) and open it from there.</li>
+const own=load(CI,'')!==APP?load(CI,''):'';
+ sheet('Connect Spotify',`<p>Sign in to see what is playing, skip, pause and choose songs. You need Spotify Premium, and the owner of this app has to add your Spotify email first.</p>
+ ${navigator.standalone===false?'<p><b>Add this page to your Home Screen first</b> (Share, then Add to Home Screen) and connect from there. The Home Screen app keeps its own sign-in.</p>':''}
+ <button class="btn" id="go">Connect Spotify</button>
+ <details style="margin-top:20px"${own?' open':''}><summary>Not added? Use your own Spotify ID</summary><ol>
  <li>Open the <a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener">Spotify developer dashboard</a>, sign in and tap Create app. Any name works.</li>
  <li>For Redirect URI, paste exactly this:<br><code>${esc(redir)}</code><button class="btn alt" id="cu">Copy address</button></li>
  <li>Tick Web API, save, then copy the Client ID into the box below. Never paste the client secret.</li></ol>
- <label>Client ID<input id="cid" autocomplete="off" autocapitalize="none" spellcheck="false" value="${esc(load(CI,''))}"></label><button class="btn" id="go">Connect Spotify</button>`);
+ <label>Client ID<input id="cid" autocomplete="off" autocapitalize="none" spellcheck="false" value="${esc(own)}"></label><button class="btn alt" id="mine">Connect with my own ID</button></details>`);
+ $('go').onclick=()=>connect(APP);
  $('cu').onclick=()=>navigator.clipboard.writeText(redir).then(()=>toast('Address copied'),()=>toast('Press and hold the address to copy it.'));
- $('go').onclick=()=>{const c=$('cid').value.trim();/^[0-9a-f]{32}$/i.test(c)?connect(c):toast('A Client ID is 32 letters and numbers.')};
+ $('mine').onclick=()=>{const c=$('cid').value.trim();/^[0-9a-f]{32}$/i.test(c)?connect(c):toast('A Client ID is 32 letters and numbers.')};
 }
 let tab='pl';
 const item=(im,a,b,k)=>`<button class="it" data-k="${k}">${pic(im)}<span>${esc(a)}<small>${esc(b)}</small></span></button>`;
