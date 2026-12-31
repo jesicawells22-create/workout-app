@@ -1,6 +1,6 @@
 // Network first, so updates arrive; the saved copy opens the app when the gym has no signal.
-const C = 'workout-v1';
-self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(['./', 'manifest.webmanifest', 'icon.png']))); self.skipWaiting(); });
+const C = 'workout-v2';
+self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(['./', 'manifest.webmanifest', 'icon-iron.png']))); self.skipWaiting(); });
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);

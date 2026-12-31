@@ -1,1 +1,1 @@
-{"name":"Workout and music","short_name":"Workout","start_url":"./","scope":"./","display":"standalone","background_color":"#c4202e","theme_color":"#c4202e","icons":[{"src":"icon.png","sizes":"512x512","type":"image/png"}]}
+{"name":"Workout and music","short_name":"Workout","start_url":"./","scope":"./","display":"standalone","background_color":"#0e0e10","theme_color":"#0e0e10","icons":[{"src":"icon-iron.png","sizes":"512x512","type":"image/png"}]}
